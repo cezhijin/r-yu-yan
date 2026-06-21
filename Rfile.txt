@@ -1,0 +1,800 @@
+向量（第 1-2 讲）
+1. 用蒙特卡洛方法估计圆周率：在[0,1]范围内随机生成点，统计落在四分之一圆内的比例，
+并观察抽样次数变化对估计结果的影响。
+set.seed(123)
+n <- 10000
+x <- runif(n, 0, 1)
+y <- runif(n, 0, 1)
+pi_hat <- 4 * mean(x^2 + y^2 <= 1)
+pi_hat
+# 观察抽样次数变化
+N <- c(100, 1000, 10000, 100000)
+pi_result <- sapply(N, function(n) {
+ x <- runif(n, 0, 1)
+ y <- runif(n, 0, 1)
+ 4 * mean(x^2 + y^2 <= 1)
+})
+pi_result
+plot(N, pi_result, type = "b", xlab = "抽样次数", ylab = "pi 估计值", main = "蒙特卡洛估计圆周率")
+abline(h = pi, col = "red")
+2. 分别用直接赋值、c()、seq()和 rep()创建数值型、字符型、逻辑型、空向量、等差序列和重
+复序列，并说明每种方法适合的场景。
+直接赋值适合单个对象；c()适合合并多个元素；seq()适合等差序列；rep()适合重复序列。
+# 直接赋值
+a <- 10
+b <- "Tom"
+c1 <- TRUE
+# c()创建向量
+num_vec <- c(1, 2, 3, 4, 5)
+char_vec <- c("张三", "李四", "王五")
+log_vec <- c(TRUE, FALSE, TRUE)
+# 空向量
+empty_vec <- c()
+empty_num <- numeric()
+empty_char <- character()
+empty_log <- logical()
+# seq()创建等差序列
+seq_vec1 <- seq(from = 1, to = 10, by = 2)
+seq_vec2 <- seq(from = 1, to = 1000, length.out = 100)
+# rep()创建重复序列
+rep_vec1 <- rep(1:5, each = 3)
+rep_vec2 <- rep(1:5, times = 3)
+rep_vec3 <- rep(rep(1:5, each = 3), times = 2)
+R 语言期末复习资料（60 题）参考答案 - 原题版
+3. 创建一个包含 4 个数值的向量，为元素设置英文名称；再改为中文名称，并用名称引用其
+中一个或多个元素。
+score <- c(85, 90, 78, 96)
+names(score) <- c("Tom", "Jerry", "Mike", "Lucy")
+score
+score["Tom"]
+score[c("Tom", "Lucy")]
+names(score) <- c("张三", "李四", "王五", "赵六")
+score
+score["李四"]
+score[c("张三", "赵六")]
+4. 创建并处理向量：包含宿舍所有人的名字；生成从 1 到 1000、长度为 100 的等差数列；生
+成“1 1 1 2 2 2 3 3 3 4 4 4 5 5 5”重复两次的向量；生成长度为 10 的随机数向量并从大到小排
+序；生成长度为 1000 的随机数向量，计算最小值、最大值、平均值、中位数和累加和。
+roommates <- c("张三", "李四", "王五", "赵六")
+v1 <- seq(from = 1, to = 1000, length.out = 100)
+v2 <- rep(rep(1:5, each = 3), times = 2)
+set.seed(123)
+v3 <- runif(10)
+v3_sort <- sort(v3, decreasing = TRUE)
+v4 <- runif(1000)
+min(v4)
+max(v4)
+mean(v4)
+median(v4)
+sum(v4)
+cumsum(v4)
+5. 使用老师提供的成绩向量，依次完成：只保留前 10 名同学；将 80 分以下或 90 分以上的成
+绩改为 100；升序排列；在末尾增加 3 个 88；再降序排列。
+考试时把示例 score 替换成老师提供的成绩向量。
+# 如果老师已给 score，删除下一行，直接使用老师给的 score
+score <- c(95, 88, 76, 91, 84, 67, 100, 72, 89, 93, 56, 81)
+score <- score[1:10]
+score[score < 80 | score > 90] <- 100
+score <- sort(score)
+score <- c(score, 88, 88, 88)
+score <- sort(score, decreasing = TRUE)
+score
+6. 对向量 vc 进行位置索引、负号剔除、逻辑索引、名称索引，并使用 which()和 subset()筛选
+满足条件的元素。
+vc <- c(12, 35, 48, 60, 75)
+names(vc) <- c("a", "b", "c", "d", "e")
+vc[2]
+vc[c(1, 3, 5)]
+vc[-2]
+vc[-c(1, 3)]
+vc[vc > 50]
+vc[vc >= 35 & vc <= 60]
+vc["b"]
+vc[c("a", "d")]
+R 语言期末复习资料（60 题）参考答案 - 原题版
+which(vc > 50)
+vc[which(vc > 50)]
+subset(vc, vc > 50)
+7. 对成绩向量进行排序和统计：处理 NA 值，分别计算总和、最大值、最小值、平均值、中
+位数、方差、标准差和累加和。
+score <- c(85, 90, NA, 78, 96, NA, 88, 67, 100)
+score_no_na <- score[!is.na(score)]
+sort(score_no_na)
+sum(score, na.rm = TRUE)
+max(score, na.rm = TRUE)
+min(score, na.rm = TRUE)
+mean(score, na.rm = TRUE)
+median(score, na.rm = TRUE)
+var(score, na.rm = TRUE)
+sd(score, na.rm = TRUE)
+cumsum(score_no_na)
+矩阵和数组（第 3 讲）
+8. 观察下图矩阵，使用 R 代码生成相同结构的矩阵。
+根据原图：前 8 列按行填入 1:72 中每行前 8 个数，第 9 列全部为 100。
+m <- matrix(1:72, nrow = 8, ncol = 9, byrow = TRUE)
+m[, 9] <- 100
+m
+9. 创建矩阵 m，分别解释 m[2,2]、m[2,]、m[,2]、m[-2,]、m[,-2]、m[-2,-2]和 m[3]的含义及返
+回结果。
+m <- matrix(1:12, nrow = 3, ncol = 4, byrow = TRUE)
+m
+m[2, 2] # 第 2 行第 2 列
+m[2, ] # 第 2 行全部元素
+m[, 2] # 第 2 列全部元素
+m[-2, ] # 删除第 2 行
+m[, -2] # 删除第 2 列
+m[-2, -2] # 删除第 2 行和第 2 列
+m[3] # 按列优先顺序取第 3 个元素
+10. 在 heros 矩阵中，将所有人的“颜值”改为 666。
+若考试已给 heros 矩阵，只写最后两行即可。
+heros <- matrix(c(90, 80, 70,
+ 85, 95, 75,
+ 70, 88, 60,
+ 60, 65, 50),
+ nrow = 4, byrow = TRUE)
+rownames(heros) <- c("刘备", "关羽", "张飞", "张三")
+colnames(heros) <- c("智谋", "武力", "颜值")
+heros[, "颜值"] <- 666
+heros
+R 语言期末复习资料（60 题）参考答案 - 原题版
+R 语言期末复习资料（60 题）参考答案 - 原题版
+11. 在 heros 矩阵中，将“刘备”对应的所有能力值改为同一个较高数值，使其成为“五边形
+战士”。
+# 接上一题 heros 矩阵
+heros["刘备", ] <- 999
+heros
+12. 在 heros 矩阵中，删除“张三”的所有信息。
+# 接 heros 矩阵
+heros <- heros[rownames(heros) != "张三", ]
+heros
+# 或者已知张三在第 4 行：
+# heros <- heros[-4, ]
+13. 在 heros 矩阵中添加一列“存款”，为所有人物赋相同或自定义的存款值。
+# 接 heros 矩阵
+heros <- cbind(heros, 存款 = c(100, 200, 300))
+heros
+# 如果要求所有人相同存款：
+# heros <- cbind(heros, 存款 = rep(100, nrow(heros)))
+14. 在 heros_array 数组中，分别完成：将中年吕布的武力值改为 100；将貂蝉各时期的颜值
+都改为 100；将所有老年人的金钱都改为 0。
+heros_array <- array(1:45,
+ dim = c(5, 3, 3),
+ dimnames = list(
+ 人物 = c("刘备", "关羽", "张飞", "吕布", "貂蝉"),
+ 能力 = c("武力", "颜值", "金钱"),
+ 时期 = c("青年", "中年", "老年")
+ ))
+heros_array["吕布", "武力", "中年"] <- 100
+heros_array["貂蝉", "颜值", ] <- 100
+heros_array[, "金钱", "老年"] <- 0
+heros_array
+15. 以 heros 矩阵为基础创建新矩阵：人员只保留刘备、关羽、张飞、赵云；科目只保留智谋
+和武力；增加“诸葛亮”，其各科目值为 88；增加“勇气”科目，所有人的勇气值为 100。
+heros <- matrix(c(90, 80, 70,
+ 85, 95, 75,
+ 70, 88, 60,
+ 88, 92, 65,
+ 75, 90, 80),
+ nrow = 5, byrow = TRUE)
+rownames(heros) <- c("刘备", "关羽", "张飞", "赵云", "张三")
+colnames(heros) <- c("智谋", "武力", "颜值")
+new_heros <- heros[c("刘备", "关羽", "张飞", "赵云"), c("智谋", "武力")]
+new_heros <- rbind(new_heros, 诸葛亮 = c(88, 88))
+new_heros <- cbind(new_heros, 勇气 = rep(100, nrow(new_heros)))
+new_heros
+R 语言期末复习资料（60 题）参考答案 - 原题版
+列表和数据框（第 4-5 讲）
+16. 在列表 my_list 中，调用张三的第一次成绩并将其修改为 60。
+my_list <- list(
+ 张三 = c(80, 90, 85),
+ 李四 = c(70, 88, 92)
+)
+my_list[["张三"]][1]
+my_list[["张三"]][1] <- 60
+my_list
+17. 比较 my_list[[1]][1]与 my_list[1][1]的区别，并说明一级索引和二级索引返回对象的差异。
+[[ ]]是二级提取，会取出列表内部对象；[ ]是一级提取，返回结果仍是列表。
+my_list <- list(
+ 张三 = c(80, 90, 85),
+ 李四 = c(70, 88, 92)
+)
+my_list[[1]][1] # 先取出第 1 个分量的内容，再取其中第 1 个元素，返回元素/向量
+my_list[1][1] # 先取第 1 个分量，仍然是列表，再取列表第 1 项，返回列表
+class(my_list[[1]][1])
+class(my_list[1][1])
+18. 在 heros_list 列表中，将“曹操”改为“曹孟德”，再将第一个分量整体改为“熊
+大”和“熊二”。
+heros_list <- list(
+ 姓名 = c("曹操", "刘备", "关羽"),
+ 武力 = c(85, 80, 95),
+ 智谋 = c(98, 90, 75)
+)
+heros_list[[1]][heros_list[[1]] == "曹操"] <- "曹孟德"
+heros_list[[1]] <- c("熊大", "熊二")
+heros_list
+19. 创建一个列表，包含 3 个分量：姓名（任意 2 个英文名）、分数（用 sample 生成 60 到 
+100 之间的 50 个数）、城市（三维数组，数值为 1:8，维度名称分别为 Beijing/Shanghai、
+GDP/Score、2010/2025）。
+my_list <- list(
+ 姓名 = c("Tom", "Jerry"),
+ 分数 = sample(60:100, 50, replace = TRUE),
+ 城市 = array(1:8,
+ dim = c(2, 2, 2),
+ dimnames = list(
+ 城市 = c("Beijing", "Shanghai"),
+ 指标 = c("GDP", "Score"),
+ 年份 = c("2010", "2025")
+ ))
+)
+my_list
+R 语言期末复习资料（60 题）参考答案 - 原题版
+20. 构建下图形式的数据框；将“籍贯”改为“住址”；将“李四”的成绩改为 100；增
+加“血型”变量（四人血型分别为 A、B、O、AB）并与原数据框合并。
+原题图中的数据框为：姓名、成绩、籍贯三列，四行为张三 70 北京、李四 80 上海、王五 90 广州、赵六 100 深圳。
+df <- data.frame(
+ 姓名 = c("张三", "李四", "王五", "赵六"),
+ 成绩 = c(70, 80, 90, 100),
+ 籍贯 = c("北京", "上海", "广州", "深圳")
+)
+df
+names(df)[names(df) == "籍贯"] <- "住址"
+df[df$姓名 == "李四", "成绩"] <- 100
+blood <- data.frame(血型 = c("A", "B", "O", "AB"))
+df <- cbind(df, blood)
+df
+21. 以 mtcars 数据集为例：筛选出 cyl 为 4 的汽车；按 mpg 从大到小排列；只保留前 3 行和 
+mpg 列；添加名次列，分别标注“冠军”“亚军”“季军”。
+result <- mtcars[mtcars$cyl == 4, ]
+result <- result[order(result$mpg, decreasing = TRUE), ]
+result <- result[1:3, "mpg", drop = FALSE]
+result$名次 <- c("冠军", "亚军", "季军")
+result
+22. 说明 df[1][2]为什么容易返回 NULL，并给出提取第一名同学第二项信息的推荐写法。
+df <- data.frame(
+ 姓名 = c("张三", "李四"),
+ 成绩 = c(90, 80)
+)
+# df[1]取第 1 列，仍是数据框；再[2]是在这个一列数据框中取第 2 列，所以可能 NULL
+# 不推荐：
+df[1][2]
+# 推荐：取第 1 名同学第 2 项信息
+df[1, 2]
+df[1, "成绩"]
+df$成绩[1]
+因子与选择结构（第 6-7 讲）
+23. 创建城市字符向量并转换为因子，查看其水平；尝试把某个元素改为“杭州”，解释为什
+么需要先在 levels 中加入该水平。
+city <- c("上海", "北京", "广州", "上海")
+city_f <- factor(city)
+levels(city_f)
+# 因子不能直接改成不存在的水平，需要先加入 levels
+levels(city_f) <- c(levels(city_f), "杭州")
+city_f[1] <- "杭州"
+city_f
+24. 使用 cut()将 mtcars 中的 wt 按区间分为“轻”“中”“重”“超重”，再计算各组 mpg 
+平均值。
+wt_group <- cut(mtcars$wt,
+ breaks = c(0, 2.5, 3.5, 4.5, Inf),
+ labels = c("轻", "中", "重", "超重"),
+ right = FALSE)
+tapply(mtcars$mpg, wt_group, mean)
+25. 说明 if 语句为什么不适合直接处理向量；生成一个长度为 5 的随机整数向量，将其中大于
+5 的元素批量替换为 0。
+# if 只适合判断长度为 1 的条件，不适合直接判断整个向量
+set.seed(123)
+x <- sample(1:10, 5, replace = TRUE)
+x
+x[x > 5] <- 0
+x
+# 或者：
+# x <- ifelse(x > 5, 0, x)
+26. 在 40 千克至 100 千克之间随机生成张三的体重，在 1.5 米至 1.9 米之间随机生成身高，计
+算 BMI，并判断其属于偏瘦、正常、超重还是肥胖。
+set.seed(123)
+weight <- runif(1, 40, 100)
+height <- runif(1, 1.5, 1.9)
+bmi <- weight / height^2
+if (bmi < 18.5) {
+ result <- "偏瘦"
+} else if (bmi < 24) {
+ result <- "正常"
+} else if (bmi < 28) {
+ result <- "超重"
+} else {
+ result <- "肥胖"
+}
+weight
+height
+bmi
+result
+27. 编写代码，在-10 至 10 之间随机生成整数 x，用多重 if 语句判断 x 是正偶数、负偶数、正
+奇数、负奇数或 0。
+set.seed(123)
+x <- sample(-10:10, 1)
+if (x == 0) {
+ result <- "0"
+} else if (x > 0 & x %% 2 == 0) {
+ result <- "正偶数"
+} else if (x < 0 & x %% 2 == 0) {
+ result <- "负偶数"
+} else if (x > 0 & x %% 2 != 0) {
+ result <- "正奇数"
+} else {
+ result <- "负奇数"
+}
+x
+result
+R 语言期末复习资料（60 题）参考答案 - 原题版
+28. 使用 switch()根据用户输入的天气类型（晴天、多云、下雨、下雪）输出相应活动建议，
+并处理未知天气类型。
+weather <- readline("请输入天气类型：")
+advice <- switch(weather,
+ "晴天" = "适合外出运动",
+ "多云" = "适合散步",
+ "下雨" = "带伞，减少外出",
+ "下雪" = "注意保暖和防滑",
+ "未知天气类型")
+advice
+29. 在 1 至 100 之间随机生成 10 名同学的成绩，用 ifelse()将成绩替换为“及格”或“不及
+格”。
+set.seed(123)
+score <- sample(1:100, 10, replace = TRUE)
+result <- ifelse(score >= 60, "及格", "不及格")
+score
+result
+30. 在 50 至 100 之间随机生成一个学生成绩，使用 else if 结构判断其等级：不及格、及格、
+一般、良好、优秀。
+set.seed(123)
+score <- sample(50:100, 1)
+if (score < 60) {
+ level <- "不及格"
+} else if (score < 70) {
+ level <- "及格"
+} else if (score < 80) {
+ level <- "一般"
+} else if (score < 90) {
+ level <- "良好"
+} else {
+ level <- "优秀"
+}
+score
+level
+自定义函数（第 8 讲）
+31. 绘制正态分布曲线：生成-3 到 3 之间的等距 x 值，计算 dnorm(x)，用 plot()绘制折线图，
+并调整线条颜色和粗细。
+x <- seq(-3, 3, length.out = 100)
+y <- dnorm(x)
+plot(x, y,
+ type = "l",
+ col = "blue",
+ lwd = 2,
+ main = "正态分布曲线",
+ xlab = "x",
+ ylab = "dnorm(x)")
+R 语言期末复习资料（60 题）参考答案 - 原题版
+32. 编写函数 my_f：第一个参数为 1 时返回后续参数累加结果；第一个参数为 2 时返回后续
+参数累乘结果；其他情况返回“error”。
+my_f <- function(type, ...) {
+ nums <- c(...)
+ if (type == 1) {
+ return(sum(nums))
+ } else if (type == 2) {
+ return(prod(nums))
+ } else {
+ return("error")
+ }
+}
+my_f(1, 1, 2, 3, 4)
+my_f(2, 1, 2, 3, 4)
+my_f(3, 1, 2, 3, 4)
+33. 用 sapply()计算 1 到 10 每个数的平方根；再编写根据身份证号计算年龄的函数，并用 
+sapply()批量处理多个身份证号。
+sapply(1:10, sqrt)
+get_age <- function(id) {
+ birth_year <- as.numeric(substr(id, 7, 10))
+ current_year <- as.numeric(format(Sys.Date(), "%Y"))
+ age <- current_year - birth_year
+ return(age)
+}
+ids <- c("310101200401011234", "310101200512121234")
+sapply(ids, get_age)
+34. 编写函数模拟甲乙轮流抛硬币，正面先出现者获胜；用 replicate()重复实验，估计先手或
+后手获胜概率。
+coin_game <- function() {
+ repeat {
+ a <- sample(c("正面", "反面"), 1)
+ if (a == "正面") return("甲胜")
+ b <- sample(c("正面", "反面"), 1)
+ if (b == "正面") return("乙胜")
+ }
+}
+set.seed(123)
+result <- replicate(10000, coin_game())
+prop.table(table(result))
+35. 编写函数，提示用户输入身高和体重，计算 BMI 并返回体型判断结果。
+bmi_fun <- function() {
+ height <- as.numeric(readline("请输入身高（米）："))
+ weight <- as.numeric(readline("请输入体重（千克）："))
+ bmi <- weight / height^2
+ if (bmi < 18.5) {
+ result <- "偏瘦"
+ } else if (bmi < 24) {
+ result <- "正常"
+ } else if (bmi < 28) {
+ result <- "超重"
+ } else {
+ result <- "肥胖"
+ }
+R 语言期末复习资料（60 题）参考答案 - 原题版
+ return(paste("BMI=", round(bmi, 2), "，体型判断：", result, sep = ""))
+}
+bmi_fun()
+循环结构（第 9-10 讲）
+36. 用 for 循环实现 1 至 100 的累加，结果应为 5050。
+s <- 0
+for (i in 1:100) {
+ s <- s + i
+}
+s
+37. 用嵌套 for 循环找出 100 到 999 之间所有水仙花数，并统计个数。
+count <- 0
+nums <- c()
+for (i in 100:999) {
+ a <- i %/% 100
+ b <- i %/% 10 %% 10
+ c <- i %% 10
+ if (a^3 + b^3 + c^3 == i) {
+ nums <- c(nums, i)
+ count <- count + 1
+ }
+}
+nums
+count
+38. 用 for 循环完成两个任务：在 1 到 1000 中取 300 个随机数构建向量，求最大值；在 1 到 
+1000 中取随机数构建 10 行 10 列矩阵，求矩阵最大值及其行标、列标。
+set.seed(123)
+# 1 到 1000 中取 300 个随机数构建向量，求最大值
+v <- c()
+for (i in 1:300) {
+ v[i] <- sample(1:1000, 1)
+}
+max(v)
+# 取随机数构建 10 行 10 列矩阵，求最大值及行列标
+m <- matrix(0, nrow = 10, ncol = 10)
+for (i in 1:10) {
+ for (j in 1:10) {
+ m[i, j] <- sample(1:1000, 1)
+ }
+}
+max_value <- max(m)
+position <- which(m == max_value, arr.ind = TRUE)
+max_value
+position
+39. 用 for 循环输出九九乘法表，要求每行显示从 1 到该行行号的乘积。
+for (i in 1:9) {
+ line <- ""
+ for (j in 1:i) {
+ line <- paste0(line, j, "*", i, "=", i * j, "\t")
+ }
+ cat(line, "\n")
+R 语言期末复习资料（60 题）参考答案 - 原题版
+}
+40. 比较 for 循环中“i 为元素”和“i 为索引”的两种写法，并把-10 到 10 的正负判断例子分
+别改写为两种形式。
+x <- -10:10
+# 写法 1：i 为元素
+for (i in x) {
+ if (i > 0) {
+ print(paste(i, "正数"))
+ } else if (i < 0) {
+ print(paste(i, "负数"))
+ } else {
+ print(paste(i, "0"))
+ }
+}
+# 写法 2：i 为索引
+for (i in 1:length(x)) {
+ if (x[i] > 0) {
+ print(paste(x[i], "正数"))
+ } else if (x[i] < 0) {
+ print(paste(x[i], "负数"))
+ } else {
+ print(paste(x[i], "0"))
+ }
+}
+41. 用 while 循环实现 1 至 100 的连加。
+i <- 1
+s <- 0
+while (i <= 100) {
+ s <- s + i
+ i <- i + 1
+}
+s
+42. 用 while 循环模拟等额还款：贷款 30 万，年利率 4.5%，每月还 3000 元，计算需要多少个
+月还清、总还款额和支付利息。
+loan <- 300000
+monthly_rate <- 0.045 / 12
+payment <- 3000
+month <- 0
+total_payment <- 0
+while (loan > 0) {
+ interest <- loan * monthly_rate
+ loan <- loan + interest
+ actual_payment <- min(payment, loan)
+ loan <- loan - actual_payment
+ total_payment <- total_payment + actual_payment
+ month <- month + 1
+}
+month
+total_payment
+total_payment - 300000
+43. 模拟一次扔 3 枚骰子，估计 3 枚骰子点数之和为 10 的概率；进一步改变模拟次数并画出
+概率变化曲线。
+set.seed(123)
+R 语言期末复习资料（60 题）参考答案 - 原题版
+n <- 10000
+result <- replicate(n, sum(sample(1:6, 3, replace = TRUE)))
+prob <- mean(result == 10)
+prob
+N <- seq(100, 10000, by = 100)
+prob_change <- sapply(N, function(n) {
+ result <- replicate(n, sum(sample(1:6, 3, replace = TRUE)))
+ mean(result == 10)
+})
+plot(N, prob_change,
+ type = "l",
+ xlab = "模拟次数",
+ ylab = "点数和为 10 的概率",
+ main = "概率随模拟次数变化")
+逻辑值与筛选（第 11 讲）
+44. 根据扫地机器人“前/后”移动指令，分别用循环和逻辑值计数两种方法计算最终位置离
+初始位置有几步。
+move <- c("前", "后", "前", "前", "后", "前")
+# 方法 1：循环
+pos <- 0
+for (i in move) {
+ if (i == "前") {
+ pos <- pos + 1
+ } else if (i == "后") {
+ pos <- pos - 1
+ }
+}
+abs(pos)
+# 方法 2：逻辑值计数
+abs(sum(move == "前") - sum(move == "后"))
+45. 对 30 名学生成绩进行分析：计算及格率和优秀率；找出不及格学生；转换为等级；筛选
+出高于平均分且低于 90 分的学生。
+set.seed(123)
+score <- sample(1:100, 30, replace = TRUE)
+pass_rate <- mean(score >= 60)
+excellent_rate <- mean(score >= 90)
+fail_students <- score[score < 60]
+level <- ifelse(score >= 90, "优秀",
+ ifelse(score >= 80, "良好",
+ ifelse(score >= 60, "及格", "不及格")))
+selected <- score[score > mean(score) & score < 90]
+pass_rate
+excellent_rate
+fail_students
+level
+selected
+46. 对地址字符串向量进行筛选：找出全部来自上海的地址；找出所有具体到门牌号的地址；
+计算来自北京、上海、广州、深圳的地址比例。
+addr <- c("上海市浦东新区 1 号",
+ "北京市朝阳区",
+R 语言期末复习资料（60 题）参考答案 - 原题版
+ "广州市天河区 88 号",
+ "深圳市南山区",
+ "上海市徐汇区 66 号")
+shanghai_addr <- addr[grepl("上海", addr)]
+number_addr <- addr[grepl("[0-9]", addr)]
+city <- ifelse(grepl("北京", addr), "北京",
+ ifelse(grepl("上海", addr), "上海",
+ ifelse(grepl("广州", addr), "广州",
+ ifelse(grepl("深圳", addr), "深圳", "其他"))))
+prop <- prop.table(table(city))
+shanghai_addr
+number_addr
+prop
+常用函数（第 12 讲）
+47. 使用 match()帮助班干部快速查找缺席学生：比较全班名单与签到名单，找出未签到的学
+生姓名。
+all_students <- c("张三", "李四", "王五", "赵六", "钱七")
+sign_students <- c("张三", "王五", "赵六")
+absent <- all_students[is.na(match(all_students, sign_students))]
+absent
+# 更简单写法：
+setdiff(all_students, sign_students)
+48. 模拟投掷 3 枚骰子，使用 unique()找出点数之和的所有可能取值；使用 table()和 
+prop.table()估计各点数和出现的概率。
+set.seed(123)
+dice_sum <- replicate(10000, sum(sample(1:6, 3, replace = TRUE)))
+unique_values <- sort(unique(dice_sum))
+freq <- table(dice_sum)
+prob <- prop.table(freq)
+unique_values
+freq
+prob
+49. 统计新生生源地在各省的分布情况：读取地址数据，截取省份字段，使用 table()、
+prop.table()和 sort()输出比例排序。
+addr <- c("上海市浦东新区", "北京市朝阳区", "广东省广州市", "江苏省南京市", "上海市徐汇区")
+# 简单截取前 2 个字符作为省级字段；实际数据可根据地址格式调整
+province <- substr(addr, 1, 2)
+freq <- table(province)
+prop <- prop.table(freq)
+prop_sort <- sort(prop, decreasing = TRUE)
+freq
+prop_sort
+R 语言期末复习资料（60 题）参考答案 - 原题版
+R 语言期末复习资料（60 题）参考答案 - 原题版
+50. 根据学生语文、数学、英语成绩生成排名表：计算总分；分别计算各科排名和总分排名；
+按总分降序排列并导出 Excel。
+df <- data.frame(
+ 姓名 = c("张三", "李四", "王五", "赵六"),
+ 语文 = c(80, 90, 85, 70),
+ 数学 = c(88, 76, 95, 82),
+ 英语 = c(92, 85, 78, 90)
+)
+df$总分 <- df$语文 + df$数学 + df$英语
+df$语文排名 <- rank(-df$语文)
+df$数学排名 <- rank(-df$数学)
+df$英语排名 <- rank(-df$英语)
+df$总分排名 <- rank(-df$总分)
+df <- df[order(df$总分, decreasing = TRUE), ]
+df
+# 导出 Excel，需要安装 openxlsx 包
+# install.packages("openxlsx")
+library(openxlsx)
+write.xlsx(df, "成绩排名表.xlsx")
+绘图基础（第 13-14 讲）
+51. 基于 mtcars 绘制 wt 与 mpg 的散点图：按 cyl 设置不同颜色，按 am 设置不同点形，并添
+加图例。
+plot(mtcars$wt, mtcars$mpg,
+ col = mtcars$cyl,
+ pch = mtcars$am + 1,
+ xlab = "车重 wt",
+ ylab = "油耗 mpg",
+ main = "wt 与 mpg 散点图")
+legend("topright",
+ legend = c("自动挡", "手动挡"),
+ pch = c(1, 2),
+ title = "变速箱")
+52. 基于 staff.xlsx，利用 plot()比较男生和女生的语文、数学、英语成绩分布，要求使用不同
+颜色，并放在一张图形窗口中。
+如果表格列名不同，把代码中的“性别、语文、数学、英语”替换成实际列名。
+library(readxl)
+staff <- read_excel("staff.xlsx")
+# 假设数据中有变量：性别、语文、数学、英语
+par(mfrow = c(1, 3))
+plot(as.factor(staff$性别), staff$语文,
+ col = c("red", "blue"),
+ main = "语文成绩分布",
+ xlab = "性别", ylab = "语文")
+plot(as.factor(staff$性别), staff$数学,
+ col = c("red", "blue"),
+ main = "数学成绩分布",
+ xlab = "性别", ylab = "数学")
+plot(as.factor(staff$性别), staff$英语,
+R 语言期末复习资料（60 题）参考答案 - 原题版
+ col = c("red", "blue"),
+ main = "英语成绩分布",
+ xlab = "性别", ylab = "英语")
+par(mfrow = c(1, 1))
+53. 使用空气质量数据绘制至少两类图形：AQI 均值条形图、AQI 与 PM2.5 散点图、区域 AQI 
+箱线图或优良天数饼图，并添加必要标题、颜色和标签。
+没有老师提供的空气质量数据时，可用此示例；有原始数据时替换 air 数据框。
+air <- data.frame(
+ 区域 = rep(c("一区", "二区", "三区"), each = 5),
+ AQI = c(60, 75, 80, 90, 70, 100, 110, 95, 85, 105, 50, 55, 65, 70, 60),
+ PM25 = c(30, 40, 45, 50, 35, 60, 70, 65, 55, 68, 20, 25, 30, 32, 28),
+ 等级 = c("优", "良", "良", "良", "良", "轻度", "轻度", "良", "良", "轻度", "优", "优", "良", "良", "优")
+)
+# AQI 均值条形图
+aqi_mean <- tapply(air$AQI, air$区域, mean)
+barplot(aqi_mean,
+ main = "各区域 AQI 均值",
+ xlab = "区域",
+ ylab = "AQI 均值",
+ col = "skyblue")
+# AQI 与 PM2.5 散点图
+plot(air$PM25, air$AQI,
+ main = "AQI 与 PM2.5 散点图",
+ xlab = "PM2.5",
+ ylab = "AQI",
+ col = "red",
+ pch = 19)
+# 区域 AQI 箱线图
+boxplot(AQI ~ 区域, data = air,
+ main = "不同区域 AQI 箱线图",
+ xlab = "区域",
+ ylab = "AQI")
+# 优良天数饼图
+pie(table(air$等级), main = "空气质量等级占比")
+54. 画一幅折线图，并同时标注每个数据点。
+x <- 1:10
+y <- c(3, 5, 6, 8, 7, 9, 10, 12, 11, 15)
+plot(x, y,
+ type = "b",
+ main = "折线图",
+ xlab = "时间",
+ ylab = "数值")
+text(x, y, labels = y, pos = 3)
+55. 绘制下图形式的图形，要求包含曲线、红色梯形、中文标题、横纵轴标签和图中文字标
+注。
+图中标题可按老师要求替换为自己的姓名和学号。
+x <- seq(-5, 5, length.out = 300)
+y <- dnorm(x)
+plot(x, y,
+ type = "l",
+ col = "red",
+ lwd = 2,
+ main = "姓名+学号",
+ xlab = "变量取值",
+ ylab = "概率密度")
+lines(x, y * 0.98, col = "green", lwd = 2)
+# 红色梯形
+x_poly <- c(-2, -1, 1, 2)
+y_poly <- c(0, 0.1, 0.1, 0)
+polygon(x_poly, y_poly,
+ col = "red",
+ border = "red")
+text(0, 0.12, "红色梯形")
+统计分析与 apply/tidyverse（第 15 讲）
+56. 用 sapply()计算 1 到 10 每个数的阶乘。
+sapply(1:10, factorial)
+# 或自定义函数：
+sapply(1:10, function(x) prod(1:x))
+57. 使用 mtcars 数据集，用 tapply()分别计算不同气缸数下马力 hp 的平均值，以及不同变速
+箱类型下车重 wt 的标准差。
+# 不同气缸数下马力 hp 平均值
+tapply(mtcars$hp, mtcars$cyl, mean)
+# 不同变速箱类型下车重 wt 标准差
+tapply(mtcars$wt, mtcars$am, sd)
+58. 将给定 for 循环分别改写为 lapply()和 sapply()，比较两者返回结果类型的差异。
+# 原 for 循环功能：计算 1 到 5 的平方
+result <- c()
+for (i in 1:5) {
+ result[i] <- i^2
+}
+result
+# lapply 写法：返回列表
+l_result <- lapply(1:5, function(i) i^2)
+l_result
+class(l_result)
+# sapply 写法：尽量简化为向量
+s_result <- sapply(1:5, function(i) i^2)
+s_result
+class(s_result)
+59. 使用 mtcars 数据集，尝试证明手动挡汽车比自动挡汽车更省油，并给出统计检验思路和
+结论。
+# mtcars 中 am=0 表示自动挡，am=1 表示手动挡；mpg 越大表示越省油
+auto <- mtcars$mpg[mtcars$am == 0]
+manual <- mtcars$mpg[mtcars$am == 1]
+mean(auto)
+mean(manual)
+# 备择假设：手动挡 mpg 均值大于自动挡 mpg 均值
+R 语言期末复习资料（60 题）参考答案 - 原题版
+R 语言期末复习资料（60 题）参考答案 - 原题版
+t.test(manual, auto, alternative = "greater")
+# 结论写法：若 mean(manual) > mean(auto)，且 t 检验 p 值较小，
+# 可以认为样本中手动挡汽车平均 mpg 更高，即更省油。
+60. 使用 mtcars 或 iris 数据集完成一组 tidyverse 操作：filter、arrange、select、mutate、
+rename、relocate、group_by 和 summarise。
+library(dplyr)
+library(tibble)
+result <- mtcars %>%
+ rownames_to_column("car") %>%
+ filter(cyl %in% c(4, 6)) %>%
+ arrange(desc(mpg)) %>%
+ select(car, mpg, cyl, hp, wt) %>%
+ mutate(效率 = mpg / wt) %>%
+ rename(车型 = car, 油耗 = mpg) %>%
+ relocate(车型, cyl, 油耗) %>%
+ group_by(cyl) %>%
+ summarise(
+ 平均油耗 = mean(油耗),
+ 平均马力 = mean(hp),
+ 平均车重 = mean(wt),
+ 数量 = n()
+ )
+result
